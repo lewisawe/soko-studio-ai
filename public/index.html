@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soko Studio — AI Creative Direction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Impeccable OKLCH Palette */
+            --primary: oklch(62% 0.16 45); /* Refined Terracotta */
+            --primary-dark: oklch(50% 0.14 45);
+            --bg: oklch(98% 0.01 60); /* Warm Sand Tint */
+            --surface: oklch(100% 0 0); 
+            --text-main: oklch(25% 0.02 60); /* Deep Tinted Charcoal */
+            --text-muted: oklch(55% 0.02 60);
+            --border: oklch(90% 0.01 60);
+            
+            --font-display: 'Cormorant Garamond', serif;
+            --font-body: 'Albert Sans', sans-serif;
+            
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body { 
+            font-family: var(--font-body); 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            margin: 0; 
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Editorial Header */
+        header {
+            padding: 80px 40px 40px;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .eyebrow {
+            font-family: var(--font-body);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 500;
+            margin: 0;
+            line-height: 0.9;
+            font-style: italic;
+        }
+
+        .tagline {
+            font-family: var(--font-body);
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-top: 24px;
+            font-weight: 300;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Main Experience Container */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto 100px;
+            padding: 0 40px;
+        }
+
+        /* The Submission Flow */
+        .submission-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .submission-grid { grid-template-columns: 1fr; gap: 40px; }
+        }
+
+        /* Input Styling */
+        .input-section {
+            position: sticky;
+            top: 40px;
+        }
+
+        .upload-zone {
+            aspect-ratio: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-out);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            transform: scale(0.99);
+        }
+
+        .upload-zone.has-image {
+            border-style: solid;
+        }
+
+        #preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            display: none;
+            animation: fadeIn 0.8s var(--ease-out);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .upload-cta {
+            text-align: center;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .upload-cta svg {
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--text-main);
+            margin-top: 40px;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea::placeholder { color: var(--border); font-style: italic; }
+        textarea:focus { border-color: var(--primary); }
+
+        .generate-btn {
+            margin-top: 40px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .generate-btn:hover { background: var(--primary-dark); letter-spacing: 0.15em; }
+        .generate-btn:disabled { background: var(--border); cursor: not-allowed; letter-spacing: 0.1em; }
+
+        /* Results / Output Styling */
+        .output-section {
+            min-height: 600px;
+            opacity: 0.3;
+            transition: opacity 0.5s;
+        }
+
+        .output-section.active { opacity: 1; }
+
+        .campaign-scroll {
+            display: flex;
+            flex-direction: column;
+            gap: 80px;
+        }
+
+        /* Asset Items */
+        .asset-item {
+            animation: slideUp 1s var(--ease-out) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .asset-label {
+            font-family: var(--font-body);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .title-display {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            line-height: 1;
+            margin: 0;
+        }
+
+        .generated-visual {
+            width: 100%;
+            border: 1px solid var(--border);
+            box-shadow: 20px 20px 0 oklch(90% 0.05 45);
+        }
+
+        .copy-display {
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            white-space: pre-wrap;
+            color: var(--text-main);
+        }
+
+        .hashtags-display {
+            color: var(--primary);
+            font-family: var(--font-body);
+            font-weight: 500;
+            margin-top: 20px;
+        }
+
+        /* Audio Module */
+        .audio-module {
+            background: var(--surface);
+            padding: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .audio-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        audio { width: 100%; margin-top: 20px; }
+
+        /* Loading Overlay Custom */
+        .editorial-loader {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .loader-text {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-style: italic;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 1px;
+            background: var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            position: absolute;
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            animation: progressMove 15s linear forwards;
+        }
+
+        @keyframes progressMove { to { width: 100%; } }
+
+        /* Minimal empty state */
+        .empty-state {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 1.5rem;
+            color: var(--border);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="editorial-loader" id="loader-overlay">
+        <div class="loader-text" id="loader-msg">Analyzing Craft...</div>
+        <div class="loader-bar"><div class="loader-progress"></div></div>
+    </div>
+
+    <header>
+        <span class="eyebrow">Creative Director Agent</span>
+        <h1>Soko Studio</h1>
+        <p class="tagline">Elevating local Kenyan artistry for the global stage through multimodal intelligence.</p>
+    </header>
+
+    <main class="app-container">
+        <div class="submission-grid">
+            
+            <!-- Left: Inputs -->
+            <div class="input-section">
+                <div class="upload-zone" id="drop-zone" onclick="document.getElementById('image-input').click()">
+                    <img id="preview-img" src="" alt="Preview">
+                    <div class="upload-cta" id="upload-cta">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        <div style="font-weight: 500;">Capture or Upload</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">RAW PRODUCT PHOTO</div>
+                    </div>
+                    <input type="file" id="image-input" hidden accept="image/*" onchange="handleFile(this)">
+                </div>
+
+                <textarea id="product-desc" placeholder="Describe the story behind the craft..." rows="1"></textarea>
+
+                <button class="generate-btn" id="gen-btn" onclick="generate()">Direct Campaign</button>
+                
+                <div id="error-msg" style="color: var(--primary); margin-top: 20px; display: none; font-size: 0.9rem;"></div>
+            </div>
+
+            <!-- Right: Outputs -->
+            <div class="output-section" id="output-area">
+                <div id="placeholder" class="empty-state">
+                    Your campaign spread will materialize here.
+                </div>
+
+                <div id="results" class="campaign-scroll" style="display: none;">
+                    
+                    <div class="asset-item" style="animation-delay: 0.1s;">
+                        <span class="asset-label">01 / Concept Title</span>
+                        <h2 class="title-display" id="out-title"></h2>
+                    </div>
+
+                    <div class="asset-item" style="animation-delay: 0.3s;">
+                        <span class="asset-label">02 / Editorial Visual (Imagen 4)</span>
+                        <img id="out-image" class="generated-visual" src="" alt="Campaign Visual">
+                    </div>
+
+                    <div class="asset-item" style="animation-delay: 0.5s;">
+                        <span class="asset-label">03 / The Narrative</span>
+                        <div class="copy-display" id="out-caption"></div>
+                        <div class="hashtags-display" id="out-hashtags"></div>
+                    </div>
+
+                    <div class="asset-item" style="animation-delay: 0.7s;">
+                        <span class="asset-label">04 / Audio Direction</span>
+                        <div class="audio-module">
+                            <div class="audio-title">Voiceover Script</div>
+                            <div id="out-voiceover" style="font-size: 0.95rem; color: var(--text-muted); font-style: italic;"></div>
+                            <audio id="out-audio" controls></audio>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let selectedFile = null;
+
+        function handleFile(input) {
+            selectedFile = input.files[0];
+            if (selectedFile) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const preview = document.getElementById('preview-img');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    document.getElementById('upload-cta').style.display = 'none';
+                    document.getElementById('drop-zone').classList.add('has-image');
+                };
+                reader.readAsDataURL(selectedFile);
+            }
+        }
+
+        const msgs = ["Consulting Creative Director...", "Analyzing Textures & Heritage...", "Generating Editorial Visuals...", "Synthesizing Kenyan Narrative...", "Finalizing Campaign Spread..."];
+        let msgIdx = 0;
+
+        async function generate() {
+            if (!selectedFile) return alert("Please provide a product photo.");
+            
+            const btn = document.getElementById('gen-btn');
+            const loader = document.getElementById('loader-overlay');
+            const msgEl = document.getElementById('loader-msg');
+            const errorEl = document.getElementById('error-msg');
+            
+            btn.disabled = true;
+            loader.style.display = 'flex';
+            errorEl.style.display = 'none';
+            
+            const msgInterval = setInterval(() => {
+                msgIdx = (msgIdx + 1) % msgs.length;
+                msgEl.innerText = msgs[msgIdx];
+            }, 3000);
+
+            const formData = new FormData();
+            formData.append('productImage', selectedFile);
+            formData.append('description', document.getElementById('product-desc').value);
+
+            try {
+                const res = await fetch('/api/generate-campaign', { method: 'POST', body: formData });
+                const data = await res.json();
+                
+                if (data.error) throw new Error(data.error);
+
+                // Populate
+                document.getElementById('out-title').innerText = data.campaign.title;
+                document.getElementById('out-caption').innerText = data.campaign.caption;
+                document.getElementById('out-hashtags').innerText = data.campaign.hashtags;
+                document.getElementById('out-voiceover').innerHTML = data.campaign.voiceover.replace(/\\n/g, '<br>');
+                document.getElementById('out-image').src = data.generatedImage || "https://placehold.co/600x600?text=Visual+Unavailable";
+                
+                if (data.audioBase64) {
+                    document.getElementById('out-audio').src = data.audioBase64;
+                    document.getElementById('out-audio').parentElement.style.display = 'block';
+                }
+
+                // Show
+                document.getElementById('placeholder').style.display = 'none';
+                document.getElementById('results').style.display = 'flex';
+                document.getElementById('output-area').classList.add('active');
+                
+            } catch (err) {
+                errorEl.innerText = err.message;
+                errorEl.style.display = 'block';
+            } finally {
+                clearInterval(msgInterval);
+                loader.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
